@@ -104,17 +104,31 @@ El despliegue oficial arranca con credenciales públicas. Las cuatro se cambiaro
 Ningún certificado, contraseña ni fichero `.env` se sube al repositorio (ver [`.gitignore`](.gitignore) y [`.env.example`](.env.example)).
 
 ## 🧪 Casos de uso
-### 1. Detección y bloqueo de fuerza bruta SSH *(en progreso)*
-- **Escenario:** Kali (atacante) lanza un ataque de diccionario con `hydra` contra el SSH de una Ubuntu con agente Wazuh.
-- **Detección:** reglas de autenticación fallida de sshd y regla de correlación de múltiples fallos.
-- **Respuesta:** *active response* `firewall-drop` bloquea la IP atacante durante un tiempo definido.
-- **Evidencias:** capturas en [`docs/screenshots/`](docs/screenshots/).
+### 1. Detección y bloqueo de fuerza bruta SSH ✅
+Kali (atacante) lanza un ataque de diccionario con `hydra` contra el SSH de una Ubuntu con agente Wazuh. Wazuh correlaciona los fallos (regla **5760** ×8 → regla **5763**, nivel 10, **MITRE T1110**) y la *active response* `firewall-drop` bloquea la IP atacante en `iptables` durante 3 minutos.
+
+**De la alerta al bloqueo: ~4 segundos, sin intervención humana.** El desbloqueo automático también queda registrado (regla 652).
+
+![Línea temporal del ataque en el dashboard](docs/screenshots/01-ssh-bruteforce-timeline.png)
+
+| Fase | Regla | Evento |
+|---|---|---|
+| Ataque | 5760 | `sshd: authentication failed` |
+| Detección | 5763 | `sshd: brute force trying to get access to the system` (nivel 10, T1110) |
+| Respuesta | 651 | `Host Blocked by firewall-drop Active Response` |
+| Recuperación | 652 | `Host Unblocked by firewall-drop Active Response` (+180 s) |
+
+> La víctima tenía SSH **solo con clave** y el ataque fallaba antes de empezar: es la primera línea de defensa. Para la demostración se habilitaron las contraseñas temporalmente. Wazuh es la segunda capa (**defensa en profundidad**).
+
+📄 Documentación completa: [`docs/caso-uso-ssh-bruteforce.md`](docs/caso-uso-ssh-bruteforce.md)
 
 ## 🐛 Problemas encontrados y cómo los resolví
 1. **`internal_users.yml` corrupto tras editarlo.** Al editar con `nano` se perdió un guion del `---` inicial y `securityadmin.sh` falló con `not in OpenSearch Security 7 format`. Lo diagnostiqué con `git diff` dentro del submódulo y lo corregí con `sed -i '1s/^--$/---/'`.
 2. **Editar `internal_users.yml` no aplica los cambios.** La configuración de seguridad de OpenSearch vive en un índice interno; hay que cargarla con `securityadmin.sh` autenticándose con el certificado `admin.pem`.
 3. **Cambiar `API_PASSWORD` en el compose no cambia la contraseña de la API.** Solo se usa al crear el volumen por primera vez; después la contraseña vive en la base de datos RBAC del manager. Se cambió mediante la propia API (`PUT /security/users/{id}`). Muchos despliegues quedan con credenciales de API por defecto justamente por esto.
 4. **`docker compose restart` no relee el `docker-compose.yml`.** El dashboard seguía usando la contraseña antigua y mostraba *"Wazuh dashboard server is not ready yet"*. La solución fue `docker compose up -d`, que recrea los contenedores cuya definición cambió.
+5. **Los cambios en `wazuh_manager.conf` no llegaban al manager.** El fichero montado solo se copia a `/var/ossec/etc/ossec.conf` al inicializar el volumen. Lo apliqué copiándolo dentro del contenedor y reiniciando con `wazuh-control restart`. Es el mismo patrón que el punto 3: configuración declarativa frente a estado persistente.
+6. **`Invalid command 'firewall-drop'` al activar la active response.** Wazuh lee `ossec.conf` de arriba abajo, y el bloque `<active-response>` estaba antes de la definición del `<command>`. `wazuh-analysisd` no arrancaba hasta moverlo debajo.
 
 ## 📚 Aprendizajes
 - Arquitectura de un SIEM moderno: agentes → manager (reglas/decoders) → indexer → dashboard.
@@ -122,16 +136,21 @@ Ningún certificado, contraseña ni fichero `.env` se sube al repositorio (ver [
 - Diferencia entre configuración declarativa (compose) y estado persistente (volúmenes, índices de seguridad, BD RBAC).
 - Diagnóstico a partir de `docker compose ps`, `docker compose logs` y pruebas con `curl`.
 - Segmentación de red y reglas de firewall por origen.
+- Reglas de correlación por frecuencia, mapeo a MITRE ATT&CK y respuesta automática con *timeout* para limitar falsos positivos.
+- Defensa en profundidad: bastionado del servicio (SSH solo con clave) + detección y respuesta.
 
 ## 🗺️ Hoja de ruta
 - [x] Stack single-node desplegado con certificados propios
 - [x] Credenciales por defecto cambiadas y verificadas
-- [ ] Red host-only y reglas de firewall restringidas
-- [ ] Agente en Ubuntu y caso de uso de fuerza bruta SSH con *active response*
+- [x] Red host-only y reglas de firewall restringidas
+- [x] Agente en Ubuntu y caso de uso de fuerza bruta SSH con *active response*
+- [ ] Caso de uso 2: auditoría de bastionado con SCA (benchmark CIS Ubuntu 24.04, puntuación inicial 46 %)
 - [ ] `scripts/setup.sh` idempotente y `scripts/teardown.sh`
 - [ ] Reglas y decoders personalizados
 - [ ] Integración con VirusTotal o alertas a Telegram
 - [ ] GitHub Actions que valide el compose con `docker compose config`
+- [ ] Sacar las contraseñas del `docker-compose.yml` a un `.env` excluido de Git o a *Docker secrets*
+- [ ] Actualizar el stack a la última versión (4.14.11 o la rama 5.x) con un plan de actualización documentado
 
 ---
 
