@@ -1,0 +1,15 @@
+# --- Secretos y certificados: NUNCA al repositorio ---
+.env
+*.pem
+*.key
+*.crt
+wazuh_indexer_ssl_certs/
+
+# --- Datos y logs del laboratorio ---
+data/
+*.log
+
+# --- Sistema / editores ---
+.DS_Store
+Thumbs.db
+.vscode/

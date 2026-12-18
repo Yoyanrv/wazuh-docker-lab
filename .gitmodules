@@ -1,0 +1,4 @@
+[submodule "wazuh-docker"]
+	path = wazuh-docker
+	url = https://github.com/wazuh/wazuh-docker.git
+	ignore = dirty
