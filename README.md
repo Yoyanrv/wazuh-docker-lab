@@ -140,16 +140,28 @@ Kali (atacante) lanza un ataque de diccionario con `hydra` contra el SSH de una 
 - Defensa en profundidad: bastionado del servicio (SSH solo con clave) + detección y respuesta.
 
 ## 🗺️ Hoja de ruta
+**Hecho**
 - [x] Stack single-node desplegado con certificados propios
 - [x] Credenciales por defecto cambiadas y verificadas
 - [x] Red host-only y reglas de firewall restringidas
 - [x] Agente en Ubuntu y caso de uso de fuerza bruta SSH con *active response*
-- [ ] Caso de uso 2: auditoría de bastionado con SCA (benchmark CIS Ubuntu 24.04, puntuación inicial 46 %)
-- [ ] `scripts/setup.sh` idempotente y `scripts/teardown.sh`
+
+**Detección y bastionado**
+- [ ] Auditoría de bastionado con SCA (benchmark CIS Ubuntu 24.04): antes y después, desde un 46 % inicial
+- [ ] File Integrity Monitoring (FIM) en tiempo real sobre `/etc` y una carpeta web
+- [ ] Detección de vulnerabilidades (CVE) del agente, priorización y parcheo
+
+**Integraciones**
+- [ ] VirusTotal + FIM + active response: detección y borrado automático del fichero de prueba EICAR
+- [ ] Alertas de nivel alto a Telegram
+- [ ] Agente Windows con Sysmon: detección de PowerShell sospechoso (MITRE T1059)
+
+**Ingeniería y madurez**
 - [ ] Reglas y decoders personalizados
-- [ ] Integración con VirusTotal o alertas a Telegram
-- [ ] GitHub Actions que valide el compose con `docker compose config`
+- [ ] `scripts/setup.sh` idempotente y `scripts/teardown.sh`
 - [ ] Sacar las contraseñas del `docker-compose.yml` a un `.env` excluido de Git o a *Docker secrets*
+- [ ] GitHub Actions que valide el compose con `docker compose config` y los scripts con `shellcheck`
+- [ ] Emulación de adversario con Atomic Red Team y análisis de cobertura MITRE
 - [ ] Actualizar el stack a la última versión (4.14.11 o la rama 5.x) con un plan de actualización documentado
 
 ---
