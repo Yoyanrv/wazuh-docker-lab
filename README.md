@@ -1,6 +1,8 @@
-# 🛡️ Wazuh Docker Lab: SIEM/XDR en contenedores
+# 🛡️ Mini SOC con Wazuh: SIEM/XDR en Docker
 
-Laboratorio de ciberseguridad que despliega **Wazuh 4.14.10** (SIEM/XDR open source) en modo **single-node** con **Docker Compose**, endurecido desde el primer arranque y conectado a máquinas virtuales de prueba para simular ataques reales y su detección.
+**Mini SOC** de laboratorio construido sobre **Wazuh 4.14.10** (SIEM/XDR open source) en modo **single-node** con **Docker Compose**: endurecido desde el primer arranque, conectado a máquinas virtuales de prueba y capaz de **detectar, correlacionar y responder automáticamente** a ataques reales.
+
+📓 **Bitácora semanal del proyecto:** [`progreso/`](progreso/README.md)
 
 > Proyecto personal de aprendizaje y portfolio. Todas las pruebas de ataque se realizan **exclusivamente contra máquinas propias** dentro de una red aislada.
 
@@ -20,6 +22,7 @@ Laboratorio de ciberseguridad que despliega **Wazuh 4.14.10** (SIEM/XDR open sou
 7. [Problemas encontrados y cómo los resolví](#-problemas-encontrados-y-cómo-los-resolví)
 8. [Aprendizajes](#-aprendizajes)
 9. [Hoja de ruta](#-hoja-de-ruta)
+10. [Bitácora semanal](progreso/README.md)
 
 ---
 
