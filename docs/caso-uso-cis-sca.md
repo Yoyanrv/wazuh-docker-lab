@@ -64,8 +64,8 @@ Los cambios están en ficheros propios (`10-cis-lab.conf`, `60-cis-lab.conf`...)
 | `ufw` / `nftables` / `iptables` | Pendiente | Son alternativas entre sí, y la *active response* del caso 1 usa `iptables` |
 | PAM (bloqueo y calidad de contraseñas) | Pendiente | Requiere probarlo con cuidado para no bloquear la cuenta |
 | `auditd` y sus reglas | Pendiente | 25 controles de auditoría figuran como no aplicables sin `auditd`. Al instalarlo pasarían a evaluarse, así que hay que definir también sus reglas |
-| Acceso a `crontab` (35600) | Pendiente de revisar | La regla de Wazuh solo acepta `root:root` en `/etc/cron.allow`, pero el texto del propio control también admite `root:crontab` |
-| Registro de `sudo` (35664) | Pendiente de revisar | SCA lo sigue marcando como fallido |
+| Acceso a `crontab` (35600) | Aplicado; falso positivo | `/etc/cron.allow` tiene permisos `640 root:crontab`, que el texto del control admite, pero la regla de Wazuh solo acepta `root:root` |
+| Registro de `sudo` (35664) | Aplicado; SCA no lo reconoce | `Defaults logfile` está definido en `/etc/sudoers.d/` y `/var/log/sudo.log` recibe registros. No se ha determinado por qué la regla no lo detecta |
 
 ## Cómo repetir la medición
 [`scripts/medir-sca.sh`](../scripts/medir-sca.sh) consulta la API de Wazuh, guarda el resultado fuera del repositorio y lista qué controles han cambiado.

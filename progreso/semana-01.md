@@ -29,7 +29,7 @@
 
 ## ⏭️ Siguiente semana
 - Integridad de ficheros (FIM) y VirusTotal con borrado automático del fichero de prueba EICAR.
-- Pendientes de CIS: `auditd`, PAM, cortafuegos, acceso a `crontab` y registro de `sudo`.
+- Pendientes de CIS: `auditd`, PAM y cortafuegos.
 
 ## 🔐 Antes del push
 - [ ] `git status` y `git diff --cached` revisados
