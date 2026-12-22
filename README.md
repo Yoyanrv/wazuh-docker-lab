@@ -1,6 +1,12 @@
 # 🛡️ Mini SOC con Wazuh: SIEM/XDR en Docker
 
-**Mini SOC** de laboratorio construido sobre **Wazuh 4.14.10** (SIEM/XDR open source) en modo **single-node** con **Docker Compose**: endurecido desde el primer arranque, conectado a máquinas virtuales de prueba y capaz de **detectar, correlacionar y responder automáticamente** a ataques reales.
+**Mini SOC** de laboratorio construido sobre **Wazuh 4.14.10** (SIEM/XDR open source) en modo **single-node** con **Docker Compose**: endurecido desde el primer arranque, conectado a máquinas virtuales de prueba y capaz de **detectar, correlacionar y responder automáticamente** a ataques lanzados en el laboratorio.
+
+| Resultado demostrado | Dato | Evidencia |
+|---|---|---|
+| Bloqueo automático de fuerza bruta SSH | Unos 4 segundos desde el primer intento fallido | [Caso de uso 1](docs/caso-uso-ssh-bruteforce.md) |
+| Bastionado CIS de Ubuntu 24.04 | Del 50 % al 64 %, con 33 controles corregidos | [Caso de uso 2](docs/caso-uso-cis-sca.md) |
+| Validación del escáner | 18 falsos positivos y 1 fallo real oculto detectados | [Validar antes de corregir](docs/caso-uso-cis-sca.md#validar-antes-de-corregir) |
 
 📓 **Bitácora semanal del proyecto:** [`progreso/`](progreso/README.md)
 
@@ -14,14 +20,14 @@
 
 ## 📌 Índice
 1. [Objetivos](#-objetivos)
-2. [Arquitectura](#-arquitectura)
+2. [Arquitectura](#%EF%B8%8F-arquitectura)
 3. [Requisitos](#-requisitos)
 4. [Instalación rápida](#-instalación-rápida)
 5. [Endurecimiento: credenciales por defecto](#-endurecimiento-credenciales-por-defecto)
 6. [Casos de uso](#-casos-de-uso)
 7. [Problemas encontrados y cómo los resolví](#-problemas-encontrados-y-cómo-los-resolví)
 8. [Aprendizajes](#-aprendizajes)
-9. [Hoja de ruta](#-hoja-de-ruta)
+9. [Hoja de ruta](#%EF%B8%8F-hoja-de-ruta)
 10. [Bitácora semanal](progreso/README.md)
 
 ---
@@ -29,7 +35,7 @@
 ## 🎯 Objetivos
 - Desplegar un SIEM completo (manager, indexer y dashboard) de forma **reproducible** con Docker Compose.
 - Aplicar **buenas prácticas de seguridad** desde el inicio: certificados TLS propios, cambio de todas las credenciales por defecto y ningún secreto en el repositorio.
-- Conectar agentes en VMs y **demostrar detección y respuesta** ante ataques reales (fuerza bruta SSH con *active response*).
+- Conectar agentes en VMs y **demostrar detección y respuesta** ante ataques de laboratorio (fuerza bruta SSH con *active response*).
 - Documentar el proceso, los errores y las soluciones como lo haría en un entorno profesional.
 
 ## 🏗️ Arquitectura
@@ -81,13 +87,17 @@ Más detalle en [`docs/arquitectura.md`](docs/arquitectura.md).
 git clone --recurse-submodules https://github.com/Yoyanrv/wazuh-docker-lab.git
 cd wazuh-docker-lab/wazuh-docker/single-node
 
-# 2. Generar los certificados TLS de los componentes
+# 2. Comprobar el requisito de OpenSearch (debe ser 262144 o más)
+sysctl vm.max_map_count
+# Si es menor: sudo sysctl -w vm.max_map_count=262144
+
+# 3. Generar los certificados TLS de los componentes
 docker compose -f generate-indexer-certs.yml run --rm generator
 
-# 3. Levantar el stack
+# 4. Levantar el stack
 docker compose up -d
 
-# 4. Acceder a https://localhost (tras 1-2 minutos)
+# 5. Acceder a https://localhost (tras 1-2 minutos)
 ```
 
 > ⚠️ **Cambia las credenciales por defecto antes de exponer nada.** Ver la sección siguiente.
@@ -174,7 +184,7 @@ Wazuh auditó la víctima con el benchmark **CIS Ubuntu 24.04**. Al validar los 
 - [ ] Sacar las contraseñas del `docker-compose.yml` a un `.env` excluido de Git o a *Docker secrets*
 - [ ] GitHub Actions que valide el compose con `docker compose config` y los scripts con `shellcheck`
 - [ ] Emulación de adversario con Atomic Red Team y análisis de cobertura MITRE
-- [ ] Actualizar el stack a la última versión (4.14.11 o la rama 5.x) con un plan de actualización documentado
+- [ ] Actualizar el stack a la última versión (4.14.12 o la rama 5.x) con un plan de actualización documentado
 
 ---
 

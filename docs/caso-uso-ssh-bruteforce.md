@@ -60,11 +60,13 @@ rule.id:(5760 or 5763 or 651 or 652)
 
 | Hora (dashboard) | Regla | Nivel | Evento |
 |---|---|---|---|
-| 17:52:08 – 17:52:10 | 5760 | 5 | `sshd: authentication failed` (×8) |
-| 17:52:10 | **5763** | **10** | `sshd: brute force trying to get access to the system` |
+| 17:52:08 – 17:52:10 | 5760 | 5 | `sshd: authentication failed` (×7) |
+| 17:52:10 | **5763** | **10** | `sshd: brute force trying to get access to the system` (la dispara el 8.º fallo) |
 | 17:52:12 | **651** | 3 | `Host Blocked by firewall-drop Active Response` |
 | 17:52:12 | 5760 | 5 | 4 intentos más que ya estaban en curso en los hilos de Hydra |
 | 17:55:11 | **652** | 3 | `Host Unblocked by firewall-drop Active Response` (180 s después) |
+
+Las horas del dashboard van unos 4 segundos por detrás de los logs de la víctima. El intervalo entre el primer fallo y el bloqueo es el mismo en ambos.
 
 ### Cómo funciona la correlación
 La regla **5763** es una regla de **frecuencia**: se dispara cuando la regla 5760 se cumple **8 veces desde la misma IP en 120 segundos**. El campo `previous_output` de la alerta contiene los eventos correlacionados.

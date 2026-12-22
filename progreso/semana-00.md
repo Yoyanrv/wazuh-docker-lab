@@ -24,7 +24,7 @@ Etapa de arranque: del portátil vacío a un SIEM desplegado, endurecido, conect
 
 ### Publicación en GitHub
 - Revisión de secretos antes del primer push (`git ls-files`, estado del submódulo).
-- Commits firmados con el **email noreply** de GitHub para no exponer el correo personal.
+- Commits hechos con el **email noreply** de GitHub para no exponer el correo personal.
 - Repo creado privado con `gh repo create --source=. --push` y publicado tras revisarlo.
 
 ### Laboratorio
