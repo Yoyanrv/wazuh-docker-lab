@@ -35,7 +35,7 @@ Etapa de arranque: del portátil vacío a un SIEM desplegado, endurecido, conect
 
 ### Caso de uso 1: fuerza bruta SSH
 - Active response `firewall-drop` asociada a la regla **5763** con `timeout` de 180 s.
-- Ataque con Hydra (15 contraseñas). **Detección y bloqueo en ~4 segundos**; desbloqueo automático a los 3 minutos.
+- Ataque con Hydra (15 contraseñas). **Bloqueo ~4 segundos después del primer intento fallido**; desbloqueo automático a los 3 minutos.
 - Documentado en [`docs/caso-uso-ssh-bruteforce.md`](../docs/caso-uso-ssh-bruteforce.md).
 
 ## 🐛 Problemas y soluciones

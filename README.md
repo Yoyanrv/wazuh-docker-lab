@@ -110,7 +110,7 @@ Ningún certificado, contraseña ni fichero `.env` se sube al repositorio (ver [
 ### 1. Detección y bloqueo de fuerza bruta SSH ✅
 Kali (atacante) lanza un ataque de diccionario con `hydra` contra el SSH de una Ubuntu con agente Wazuh. Wazuh correlaciona los fallos (regla **5760** ×8 → regla **5763**, nivel 10, **MITRE T1110**) y la *active response* `firewall-drop` bloquea la IP atacante en `iptables` durante 3 minutos.
 
-**De la alerta al bloqueo: ~4 segundos, sin intervención humana.** El desbloqueo automático también queda registrado (regla 652).
+**Del primer intento fallido al bloqueo: ~4 segundos, sin intervención humana.** El desbloqueo automático también queda registrado (regla 652).
 
 ![Línea temporal del ataque en el dashboard](docs/screenshots/01-ssh-bruteforce-timeline.png)
 
@@ -124,6 +124,13 @@ Kali (atacante) lanza un ataque de diccionario con `hydra` contra el SSH de una 
 > La víctima tenía SSH **solo con clave** y el ataque fallaba antes de empezar: es la primera línea de defensa. Para la demostración se habilitaron las contraseñas temporalmente. Wazuh es la segunda capa (**defensa en profundidad**).
 
 📄 Documentación completa: [`docs/caso-uso-ssh-bruteforce.md`](docs/caso-uso-ssh-bruteforce.md)
+
+### 2. Auditoría y bastionado CIS con SCA ✅
+Wazuh auditó la víctima con el benchmark **CIS Ubuntu 24.04**. Al validar los hallazgos aparecieron **18 falsos positivos y 1 fallo real oculto**, causados por cómo medía el escáner. Con la medición corregida, el servidor pasó del **50 % al 64 %** con **33 controles corregidos** (SSH, cron, red, kernel y paquetes).
+
+![Resultado de SCA tras el bastionado](docs/screenshots/02-cis-sca-despues.png)
+
+📄 Documentación completa: [`docs/caso-uso-cis-sca.md`](docs/caso-uso-cis-sca.md)
 
 ## 🐛 Problemas encontrados y cómo los resolví
 1. **`internal_users.yml` corrupto tras editarlo.** Al editar con `nano` se perdió un guion del `---` inicial y `securityadmin.sh` falló con `not in OpenSearch Security 7 format`. Lo diagnostiqué con `git diff` dentro del submódulo y lo corregí con `sed -i '1s/^--$/---/'`.
@@ -140,6 +147,7 @@ Kali (atacante) lanza un ataque de diccionario con `hydra` contra el SSH de una 
 - Diagnóstico a partir de `docker compose ps`, `docker compose logs` y pruebas con `curl`.
 - Segmentación de red y reglas de firewall por origen.
 - Reglas de correlación por frecuencia, mapeo a MITRE ATT&CK y respuesta automática con *timeout* para limitar falsos positivos.
+- Validación de hallazgos: distinguir fallos reales de falsos positivos antes de corregir.
 - Defensa en profundidad: bastionado del servicio (SSH solo con clave) + detección y respuesta.
 
 ## 🗺️ Hoja de ruta
@@ -148,9 +156,10 @@ Kali (atacante) lanza un ataque de diccionario con `hydra` contra el SSH de una 
 - [x] Credenciales por defecto cambiadas y verificadas
 - [x] Red host-only y reglas de firewall restringidas
 - [x] Agente en Ubuntu y caso de uso de fuerza bruta SSH con *active response*
+- [x] Auditoría y bastionado CIS con SCA: del 50 % al 64 %
 
 **Detección y bastionado**
-- [ ] Auditoría de bastionado con SCA (benchmark CIS Ubuntu 24.04): antes y después, desde un 46 % inicial
+- [ ] Completar CIS: `auditd` con reglas, PAM y cortafuegos
 - [ ] File Integrity Monitoring (FIM) en tiempo real sobre `/etc` y una carpeta web
 - [ ] Detección de vulnerabilidades (CVE) del agente, priorización y parcheo
 

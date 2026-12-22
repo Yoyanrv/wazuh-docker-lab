@@ -5,7 +5,7 @@
 ## Resumen
 Un atacante lanza un ataque de diccionario contra el SSH de un servidor Ubuntu monitorizado por Wazuh. Wazuh correlaciona los intentos fallidos, genera una alerta de nivel 10 mapeada a **MITRE ATT&CK T1110 (Brute Force)** y ejecuta automáticamente una **active response** que bloquea la IP atacante en el firewall del servidor durante 3 minutos.
 
-**Resultado:** de la primera alerta al bloqueo, unos **4 segundos**, sin intervención humana.
+**Resultado:** del primer intento fallido (17:52:04) al bloqueo (17:52:08), unos **4 segundos** según los logs de la víctima, sin intervención humana.
 
 ## Escenario
 
@@ -40,7 +40,7 @@ Añadido en `ossec.conf` del manager, **después** de la definición del `<comma
 
 ### Víctima
 - La instalación de Ubuntu Server dejó `PasswordAuthentication no` en `/etc/ssh/sshd_config.d/50-cloud-init.conf`. **Con autenticación solo por clave el ataque falla antes de empezar** (`hydra: does not support password authentication`).
-- Para demostrar la detección se habilitó temporalmente con `/etc/ssh/sshd_config.d/01-lab-bruteforce.conf` (`PasswordAuthentication yes`), y se eliminó al terminar.
+- Para demostrar la detección se habilitó temporalmente `PasswordAuthentication yes`. Al terminar se comprobó con `sshd -T` que volvía a estar en `no`.
 
 ## Ejecución del ataque
 
@@ -60,7 +60,7 @@ rule.id:(5760 or 5763 or 651 or 652)
 
 | Hora (dashboard) | Regla | Nivel | Evento |
 |---|---|---|---|
-| 17:52:08 | 5760 | 5 | `sshd: authentication failed` (×8) |
+| 17:52:08 – 17:52:10 | 5760 | 5 | `sshd: authentication failed` (×8) |
 | 17:52:10 | **5763** | **10** | `sshd: brute force trying to get access to the system` |
 | 17:52:12 | **651** | 3 | `Host Blocked by firewall-drop Active Response` |
 | 17:52:12 | 5760 | 5 | 4 intentos más que ya estaban en curso en los hilos de Hydra |

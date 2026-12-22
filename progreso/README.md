@@ -9,7 +9,7 @@ Registro semanal de la construcción de un **Mini SOC** (Security Operations Cen
 | Semana | Fechas | Objetivo principal | Estado |
 |---|---|---|---|
 | [Semana 0](semana-00.md) | nov 2026 – 20 dic 2026 | Despliegue, endurecimiento y primer caso de uso (fuerza bruta SSH) | ✅ Hecha |
-| Semana 1 | 21 – 27 dic | Auditoría de bastionado con SCA (CIS Ubuntu 24.04) | ⏳ Pendiente |
+| [Semana 1](semana-01.md) | 21 – 27 dic | Auditoría y bastionado CIS con SCA: del 50 % al 64 % | ✅ Hecha |
 | Semana 2 | 28 dic – 3 ene | Integridad de ficheros (FIM) + VirusTotal con borrado automático (EICAR) | ⏳ Pendiente |
 | Semana 3 | 4 – 10 ene | Gestión de secretos (`.env`), `setup.sh` / `teardown.sh` y CI con GitHub Actions | ⏳ Pendiente |
 | 🚀 Lanzamiento | 11 – 12 ene | Revisión final del README, capturas y publicación en LinkedIn | ⏳ Pendiente |
@@ -34,7 +34,7 @@ Las semanas 1–3 tienen una **ampliación opcional** si sobra tiempo: alertas a
 | Detección y correlación | Wazuh manager (reglas, decoders, MITRE ATT&CK) | ✅ |
 | Respuesta automática | Active response `firewall-drop` | ✅ |
 | Visualización | Wazuh dashboard | ✅ |
-| Auditoría de configuración | SCA / CIS benchmark | ⏳ Semana 1 |
+| Auditoría de configuración | SCA / CIS benchmark | ✅ |
 | Integridad de ficheros | FIM | ⏳ Semana 2 |
 | Inteligencia de amenazas | VirusTotal | ⏳ Semana 2 |
 | Automatización y CI | Scripts + GitHub Actions | ⏳ Semana 3 |
