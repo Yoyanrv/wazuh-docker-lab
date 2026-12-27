@@ -15,7 +15,7 @@ OSSEC=/var/ossec/etc/ossec.conf
 # SHA-256 del fichero de prueba EICAR, para comprobar la clave
 EICAR=275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f
 
-[ -f "$CONF" ] || { echo "No encuentro $CONF" >&2; exit 1; }
+[[ -f "$CONF" ]] || { echo "No encuentro $CONF" >&2; exit 1; }
 docker exec "$MANAGER" true || { echo "El manager no está en marcha" >&2; exit 1; }
 
 read -rsp "API key de VirusTotal (no se verá al pegarla): " CLAVE; echo
@@ -24,7 +24,7 @@ read -rsp "API key de VirusTotal (no se verá al pegarla): " CLAVE; echo
 # La clave va por la entrada estándar para que no aparezca en la lista de procesos
 CODIGO=$(printf 'header = "x-apikey: %s"\n' "$CLAVE" |
   curl -sS -K - -o /dev/null -w '%{http_code}' "https://www.virustotal.com/api/v3/files/$EICAR") || true
-[ "$CODIGO" = 200 ] || { echo "VirusTotal ha respondido $CODIGO. 401: clave incorrecta; 429: cuota agotada" >&2; exit 1; }
+[[ "$CODIGO" == 200 ]] || { echo "VirusTotal ha respondido $CODIGO. 401: clave incorrecta; 429: cuota agotada" >&2; exit 1; }
 echo "Clave correcta"
 
 # Copias para volver atrás si la configuración no es válida
@@ -59,12 +59,12 @@ docker exec -i "$MANAGER" sh -c "cat > $REGLAS && chown wazuh:wazuh $REGLAS && c
 # aviso ("will be ignored") y Wazuh arranca sin ella, así que también se busca ese texto
 VALIDA=si
 PRUEBA=$(docker exec "$MANAGER" /var/ossec/bin/wazuh-analysisd -t 2>&1) || VALIDA=no
-if [ "$VALIDA" = no ] || grep -q 'will be ignored' <<< "$PRUEBA"; then
+if [[ "$VALIDA" == no ]] || grep -q 'will be ignored' <<< "$PRUEBA"; then
   echo "$PRUEBA" >&2
   echo "Configuración no válida: restauro la anterior" >&2
   cat "$TMP/conf" > "$CONF"
   docker exec -i "$MANAGER" sh -c "cat > $OSSEC" < "$TMP/ossec"
-  if [ -s "$TMP/reglas" ]; then
+  if [[ -s "$TMP/reglas" ]]; then
     docker exec -i "$MANAGER" sh -c "cat > $REGLAS" < "$TMP/reglas"
   else
     docker exec "$MANAGER" rm -f "$REGLAS"

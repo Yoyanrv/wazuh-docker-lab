@@ -16,16 +16,18 @@ NOMBRE="active-response/bin/remove-threat.sh"
 read -r ENTRADA
 
 registrar() {
-  printf '%s %s: %s %s\n' "$(date '+%Y/%m/%d %H:%M:%S')" "$NOMBRE" "$ENTRADA" "$1" >> "$LOG"
-  exit "$2"
+  local mensaje="$1"
+  local codigo="$2"
+  printf '%s %s: %s %s\n' "$(date '+%Y/%m/%d %H:%M:%S')" "$NOMBRE" "$ENTRADA" "$mensaje" >> "$LOG"
+  exit "$codigo"
 }
 
 ACCION=$(jq -r '.command // empty' <<< "$ENTRADA")
 FICHERO=$(jq -r '.parameters.alert.data.virustotal.source.file // empty' <<< "$ENTRADA")
 SHA1_VT=$(jq -r '.parameters.alert.data.virustotal.source.sha1 // empty' <<< "$ENTRADA")
 
-[ "$ACCION" = "add" ] || exit 0
-[ -n "$FICHERO" ] && [ -n "$SHA1_VT" ] || registrar "Error removing threat" 1
+[[ "$ACCION" == "add" ]] || exit 0
+[[ -n "$FICHERO" && -n "$SHA1_VT" ]] || registrar "Error removing threat" 1
 
 # realpath resuelve los ".." y los enlaces de las carpetas intermedias
 CARPETA=$(realpath -e -- "$(dirname -- "$FICHERO")" 2>/dev/null)
@@ -35,16 +37,18 @@ case "$CARPETA/" in
 esac
 RUTA="$CARPETA/$(basename -- "$FICHERO")"
 
-if [ -L "$RUTA" ] || [ ! -f "$RUTA" ]; then
+if [[ -L "$RUTA" || ! -f "$RUTA" ]]; then
   registrar "Skipped threat removal: not a regular file" 0
 fi
 
+# La alerta trae los hashes MD5 y SHA-1; el SHA-256 solo aparece dentro de un enlace.
+# SHA-1 basta aquí: confirma que el fichero no ha cambiado desde el análisis, no que sea seguro
 SHA1_ACTUAL=$(sha1sum < "$RUTA" | cut -d ' ' -f 1)
-if [ "$SHA1_ACTUAL" != "$SHA1_VT" ]; then
+if [[ "$SHA1_ACTUAL" != "$SHA1_VT" ]]; then
   registrar "Skipped threat removal: file changed since scan" 0
 fi
 
-if rm -f -- "$RUTA" && [ ! -e "$RUTA" ]; then
+if rm -f -- "$RUTA" && [[ ! -e "$RUTA" ]]; then
   registrar "Successfully removed threat" 0
 else
   registrar "Error removing threat" 1
