@@ -142,6 +142,15 @@ Wazuh auditó la víctima con el benchmark **CIS Ubuntu 24.04**. Al validar los 
 
 📄 Documentación completa: [`docs/caso-uso-cis-sca.md`](docs/caso-uso-cis-sca.md)
 
+### 3. Malware en una carpeta web: FIM + VirusTotal ✅
+Un fichero malicioso aparece en la carpeta web de la víctima. **FIM** lo detecta en tiempo real, el manager consulta su hash en **VirusTotal** y una *active response* propia lo borra. Con el fichero de prueba EICAR: **66 motores lo detectaron y se borró en 1,97 segundos**.
+
+![Alertas de VirusTotal y del borrado](docs/screenshots/03-fim-virustotal-eicar.png)
+
+El script de borrado solo actúa dentro de la carpeta web y si el fichero no ha cambiado desde el análisis.
+
+📄 Documentación completa: [`docs/caso-uso-fim-virustotal.md`](docs/caso-uso-fim-virustotal.md)
+
 ## 🐛 Problemas encontrados y cómo los resolví
 1. **`internal_users.yml` corrupto tras editarlo.** Al editar con `nano` se perdió un guion del `---` inicial y `securityadmin.sh` falló con `not in OpenSearch Security 7 format`. Lo diagnostiqué con `git diff` dentro del submódulo y lo corregí con `sed -i '1s/^--$/---/'`.
 2. **Editar `internal_users.yml` no aplica los cambios.** La configuración de seguridad de OpenSearch vive en un índice interno; hay que cargarla con `securityadmin.sh` autenticándose con el certificado `admin.pem`.
@@ -170,11 +179,11 @@ Wazuh auditó la víctima con el benchmark **CIS Ubuntu 24.04**. Al validar los 
 
 **Detección y bastionado**
 - [ ] Completar CIS: `auditd` con reglas, PAM y cortafuegos
-- [ ] File Integrity Monitoring (FIM) en tiempo real sobre `/etc` y una carpeta web
+- [x] File Integrity Monitoring (FIM) en tiempo real sobre `/etc` y una carpeta web
 - [ ] Detección de vulnerabilidades (CVE) del agente, priorización y parcheo
 
 **Integraciones**
-- [ ] VirusTotal + FIM + active response: detección y borrado automático del fichero de prueba EICAR
+- [x] VirusTotal + FIM + active response: detección y borrado automático del fichero de prueba EICAR
 - [ ] Alertas de nivel alto a Telegram
 - [ ] Agente Windows con Sysmon: detección de PowerShell sospechoso (MITRE T1059)
 

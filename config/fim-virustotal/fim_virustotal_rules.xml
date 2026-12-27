@@ -1,0 +1,48 @@
+<!-- Reglas propias del laboratorio: FIM + VirusTotal.
+     Se instalan en el manager, en /var/ossec/etc/rules/fim_virustotal_rules.xml -->
+
+<!-- 1. FIM: son hijas de 550 (modificado) y 554 (añadido) -->
+<group name="syscheck,pci_dss_11.5,nist_800_53_SI.7,">
+  <!-- Solo estas dos reglas consultan VirusTotal, para no agotar la cuota gratuita -->
+  <rule id="100200" level="7">
+    <if_sid>550</if_sid>
+    <field name="file">^/var/www/html/</field>
+    <description>FIM: fichero modificado en la carpeta web: $(file)</description>
+  </rule>
+
+  <rule id="100201" level="7">
+    <if_sid>554</if_sid>
+    <field name="file">^/var/www/html/</field>
+    <description>FIM: fichero nuevo en la carpeta web: $(file)</description>
+  </rule>
+
+  <rule id="100202" level="10">
+    <if_sid>550,554</if_sid>
+    <field name="file" type="pcre2">^/etc/(passwd|shadow|group|sudoers|sudoers\.d/.+|ssh/sshd_config|ssh/sshd_config\.d/.+)$</field>
+    <description>FIM: cambio en un fichero crítico de cuentas o accesos: $(file)</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+  </rule>
+</group>
+
+<!-- 2. Resultado de la active response: son hijas de 657 -->
+<group name="virustotal,active_response,">
+  <rule id="100092" level="12">
+    <if_sid>657</if_sid>
+    <match>Successfully removed threat$</match>
+    <description>Amenaza eliminada: $(parameters.alert.data.virustotal.source.file)</description>
+  </rule>
+
+  <rule id="100093" level="12">
+    <if_sid>657</if_sid>
+    <match>Error removing threat$</match>
+    <description>Error al eliminar la amenaza: $(parameters.alert.data.virustotal.source.file)</description>
+  </rule>
+
+  <rule id="100094" level="10">
+    <if_sid>657</if_sid>
+    <match>Skipped threat removal: </match>
+    <description>Amenaza NO eliminada, revisar a mano: $(parameters.alert.data.virustotal.source.file)</description>
+  </rule>
+</group>

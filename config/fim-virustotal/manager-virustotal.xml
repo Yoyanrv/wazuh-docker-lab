@@ -1,0 +1,24 @@
+<ossec_config>
+  <!-- Consulta en VirusTotal el hash de los ficheros de las reglas 100200 y 100201 -->
+  <integration>
+    <name>virustotal</name>
+    <api_key>TU_API_KEY</api_key>
+    <rule_id>100200,100201</rule_id>
+    <alert_format>json</alert_format>
+  </integration>
+
+  <!-- El command va siempre antes del active-response que lo usa -->
+  <command>
+    <name>remove-threat</name>
+    <executable>remove-threat.sh</executable>
+    <timeout_allowed>no</timeout_allowed>
+  </command>
+
+  <!-- 87105: al menos un motor de VirusTotal detecta el fichero -->
+  <active-response>
+    <disabled>no</disabled>
+    <command>remove-threat</command>
+    <location>local</location>
+    <rules_id>87105</rules_id>
+  </active-response>
+</ossec_config>
